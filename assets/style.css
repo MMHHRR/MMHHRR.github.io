@@ -4077,3 +4077,17 @@ body.lightbox-open {
     object-position: center;
   }
 }
+
+/* Citation distinctions */
+.tag-cited {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.tag-hot {
+  border-color: var(--ink);
+  background: var(--paper-deep);
+  color: var(--ink);
+  font-weight: 600;
+}
