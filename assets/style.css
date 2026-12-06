@@ -4063,9 +4063,17 @@ body.lightbox-open {
 /* On portrait/mobile layouts show each photograph at its native ratio
    instead of forcing every image into a landscape crop. */
 @media (max-width: 900px) {
-  .moments-figure img,
-  .moments-gallery--single .moments-figure img {
+  .moments-figure img {
     height: auto;
-    aspect-ratio: auto;
+    aspect-ratio: 4 / 3;
+  }
+
+  .moments-figure--landscape img {
+    aspect-ratio: 3 / 2;
+  }
+
+  .moments-figure--portrait img {
+    aspect-ratio: 3 / 4;
+    object-position: center;
   }
 }
