@@ -9,7 +9,7 @@
   <meta name="theme-color" content="#fcfcf9">
   <meta name="color-scheme" content="light">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="assets/style.css?v=20261206b">
+  <link rel="stylesheet" href="assets/style.css?v=20261206c">
   <meta property="og:type" content="profile">
   <meta property="og:title" content="Haoran Ma — Home">
   <meta property="og:description" content="Doctoral student at CUHK working on GeoAI, environmental health, human mobility and LLMs.">
@@ -874,7 +874,10 @@
         </div>
       </div>
 
-      <!-- TODO: visitor / guestbook section to be designed. -->
+      <div class="visitor-total" id="visitor-total-block" hidden>
+        <p class="contact-label">Visitors</p>
+        <p class="visitor-number"><span id="visitor-total">—</span><span class="visitor-caption">site visits</span></p>
+      </div>
 
       <section class="closing reveal">
         <p>For a fuller picture of my work, start with <a href="#aboutme">about me ↗</a> or the <a href="#publications">publication list ↗</a>.</p>
@@ -905,6 +908,24 @@
     </div>
   </dialog>
 
-  <script src="assets/main.js?v=20261206b"></script>
+  <script>
+    (function () {
+      var block = document.getElementById('visitor-total-block');
+      var value = document.getElementById('visitor-total');
+      if (!block || !value) return;
+      fetch('https://haoranma.goatcounter.com/counter/TOTAL.json?v=' + Date.now(), { cache: 'no-store' })
+        .then(function (response) {
+          if (!response.ok) throw new Error('visitor count unavailable');
+          return response.json();
+        })
+        .then(function (data) {
+          if (!data || typeof data.count === 'undefined') return;
+          value.textContent = data.count;
+          block.hidden = false;
+        })
+        .catch(function () {});
+    })();
+  </script>
+  <script src="assets/main.js?v=20261206c"></script>
 </body>
 </html>

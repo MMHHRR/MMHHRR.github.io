@@ -4112,3 +4112,35 @@ body.lightbox-open {
   background: #c46a22;
   color: #fff;
 }
+
+/* Public GoatCounter total */
+.visitor-total {
+  margin-top: 28px;
+  padding-top: 14px;
+  border-top: 1px solid var(--rule);
+}
+
+.visitor-total[hidden] {
+  display: none;
+}
+
+.visitor-number {
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+  margin: 0;
+  font-size: clamp(28px, 3vw, 40px);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.05em;
+}
+
+.visitor-caption {
+  font-family: var(--mono);
+  font-size: 9px;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0.045em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
