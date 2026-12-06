@@ -18,7 +18,7 @@
     publications: "Publications",
     about: "About me",
     design: "My works",
-    contact: "Others"
+    contact: "Moments"
   };
   var desktopQuery = window.matchMedia("(min-width: 1081px)");
   var reducedMotion = window.matchMedia(
