@@ -9,7 +9,7 @@
   <meta name="theme-color" content="#fcfcf9">
   <meta name="color-scheme" content="light">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="assets/style.css?v=20261206c">
+  <link rel="stylesheet" href="assets/style.css?v=20261206d">
   <meta property="og:type" content="profile">
   <meta property="og:title" content="Haoran Ma — Home">
   <meta property="og:description" content="Doctoral student at CUHK working on GeoAI, environmental health, human mobility and LLMs.">
@@ -876,7 +876,14 @@
 
       <div class="visitor-total" id="visitor-total-block" hidden>
         <p class="contact-label">Visitors</p>
-        <p class="visitor-number"><span id="visitor-total">—</span><span class="visitor-caption">site visits</span></p>
+        <div class="visitor-number">
+          <span id="visitor-total">—</span>
+          <span class="visitor-caption">site visits</span>
+          <div class="visitor-chart">
+            <svg class="visitor-sparkline" id="visitor-sparkline" viewBox="0 0 200 44" role="img" aria-label="Daily visits over the last seven days"></svg>
+            <span class="visitor-period">last 7 days</span>
+          </div>
+        </div>
       </div>
 
       <section class="closing reveal">
@@ -912,20 +919,102 @@
     (function () {
       var block = document.getElementById('visitor-total-block');
       var value = document.getElementById('visitor-total');
-      if (!block || !value) return;
-      fetch('https://haoranma.goatcounter.com/counter/TOTAL.json?v=' + Date.now(), { cache: 'no-store' })
-        .then(function (response) {
+      var spark = document.getElementById('visitor-sparkline');
+      if (!block || !value || !spark) return;
+
+      var endpoint = 'https://haoranma.goatcounter.com/counter/TOTAL.json';
+
+      var fetchCount = function (params) {
+        var query = endpoint + '?' + (params ? params + '&' : '') + 'v=' + Date.now();
+        return fetch(query, { cache: 'no-store' }).then(function (response) {
           if (!response.ok) throw new Error('visitor count unavailable');
           return response.json();
-        })
-        .then(function (data) {
-          if (!data || typeof data.count === 'undefined') return;
-          value.textContent = data.count;
-          block.hidden = false;
-        })
-        .catch(function () {});
+        }).then(function (data) {
+          return parseInt(String(data.count || '0').replace(/[^0-9]/g, ''), 10) || 0;
+        });
+      };
+
+      var drawSpark = function (values) {
+        var width = 200;
+        var height = 44;
+        var pad = 5;
+        var max = Math.max.apply(null, values.concat([1]));
+        var step = (width - pad * 2) / (values.length - 1);
+        var points = values.map(function (v, i) {
+          return [
+            pad + i * step,
+            height - pad - (v / max) * (height - pad * 2)
+          ];
+        });
+
+        var curve = function (pts) {
+          var d = 'M ' + pts[0][0].toFixed(1) + ' ' + pts[0][1].toFixed(1);
+          for (var i = 0; i < pts.length - 1; i += 1) {
+            var p0 = pts[i - 1] || pts[i];
+            var p1 = pts[i];
+            var p2 = pts[i + 1];
+            var p3 = pts[i + 2] || p2;
+            var c1x = p1[0] + (p2[0] - p0[0]) / 6;
+            var c1y = p1[1] + (p2[1] - p0[1]) / 6;
+            var c2x = p2[0] - (p3[0] - p1[0]) / 6;
+            var c2y = p2[1] - (p3[1] - p1[1]) / 6;
+            d += ' C ' + c1x.toFixed(1) + ' ' + c1y.toFixed(1) + ', ' +
+              c2x.toFixed(1) + ' ' + c2y.toFixed(1) + ', ' +
+              p2[0].toFixed(1) + ' ' + p2[1].toFixed(1);
+          }
+          return d;
+        };
+
+        var line = curve(points);
+        var area = line + ' L ' + (width - pad) + ' ' + (height - pad) + ' L ' + pad + ' ' + (height - pad) + ' Z';
+        var last = points[points.length - 1];
+        spark.innerHTML = '<defs><linearGradient id="visitor-fill" x1="0" y1="0" x2="0" y2="1">' +
+          '<stop offset="0" stop-color="#11110f" stop-opacity=".13"></stop>' +
+          '<stop offset="1" stop-color="#11110f" stop-opacity="0"></stop>' +
+          '</linearGradient></defs>' +
+          '<path class="visitor-area" d="' + area + '"></path>' +
+          '<path class="visitor-line" d="' + line + '"></path>' +
+          '<circle class="visitor-dot" cx="' + last[0].toFixed(1) + '" cy="' + last[1].toFixed(1) + '" r="2.4"></circle>';
+      };
+
+      var show = function (total, values) {
+        value.textContent = String(total).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+        drawSpark(values);
+        block.hidden = false;
+      };
+
+      var cacheKey = 'gc-visits-v2';
+      try {
+        var cached = JSON.parse(sessionStorage.getItem(cacheKey) || 'null');
+        if (cached && Date.now() - cached.t < 3600000 && cached.values && cached.values.length === 7) {
+          show(cached.total, cached.values);
+          return;
+        }
+      } catch (error) {}
+
+      var days = [];
+      var now = new Date();
+      for (var i = 6; i >= 0; i -= 1) {
+        var d = new Date(now);
+        d.setDate(now.getDate() - i);
+        days.push(d.toISOString().slice(0, 10));
+      }
+
+      Promise.all([
+        fetchCount(''),
+        Promise.all(days.map(function (day) {
+          return fetchCount('start=' + day + '&end=' + day).catch(function () { return 0; });
+        }))
+      ]).then(function (result) {
+        var total = result[0];
+        var values = result[1];
+        show(total, values);
+        try {
+          sessionStorage.setItem(cacheKey, JSON.stringify({ t: Date.now(), total: total, values: values }));
+        } catch (error) {}
+      }).catch(function () {});
     })();
   </script>
-  <script src="assets/main.js?v=20261206c"></script>
+  <script src="assets/main.js?v=20261206d"></script>
 </body>
 </html>
