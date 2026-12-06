@@ -1405,7 +1405,7 @@ h1 {
     z-index: 80;
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    justify-content: flex-end;
     height: 58px;
     padding: 0 22px;
     background: rgba(252, 252, 249, 0.93);
