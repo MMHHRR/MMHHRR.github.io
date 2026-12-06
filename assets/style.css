@@ -4059,3 +4059,13 @@ body.lightbox-open {
 .moments-gallery--single .moments-figure {
   max-width: 520px;
 }
+
+/* On portrait/mobile layouts show each photograph at its native ratio
+   instead of forcing every image into a landscape crop. */
+@media (max-width: 900px) {
+  .moments-figure img,
+  .moments-gallery--single .moments-figure img {
+    height: auto;
+    aspect-ratio: auto;
+  }
+}
