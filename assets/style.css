@@ -4091,3 +4091,24 @@ body.lightbox-open {
   color: var(--ink);
   font-weight: 600;
 }
+
+/* Make citation distinctions more visible. */
+.tag-cited,
+.tag-hot {
+  padding: 4px 8px 5px;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.045em;
+}
+
+.tag-cited {
+  border-color: #9e2f24;
+  background: #9e2f24;
+  color: #fff;
+}
+
+.tag-hot {
+  border-color: #c46a22;
+  background: #c46a22;
+  color: #fff;
+}
