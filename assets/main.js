@@ -18,7 +18,7 @@
     publications: "Publications",
     about: "About me",
     design: "My works",
-    contact: "Moments"
+    moments: "Moments"
   };
   var desktopQuery = window.matchMedia("(min-width: 1081px)");
   var reducedMotion = window.matchMedia(
@@ -109,8 +109,19 @@
   };
 
   var initialId = window.location.hash.replace("#", "");
+  var rawInitialId = initialId;
   if (initialId === "cv") {
     initialId = "about";
+  }
+  if (initialId === "contact") {
+    initialId = "moments";
+  }
+  if (initialId !== rawInitialId && window.history.replaceState) {
+    try {
+      window.history.replaceState(null, "", "#" + initialId);
+    } catch (error) {
+      /* Some browsers restrict history changes on file:// previews. */
+    }
   }
   if (panelIds.indexOf(initialId) === -1) {
     initialId = "home";
@@ -179,8 +190,19 @@
 
   var syncFromHash = function () {
     var id = window.location.hash.replace("#", "");
+    var rawId = id;
     if (id === "cv") {
       id = "about";
+    }
+    if (id === "contact") {
+      id = "moments";
+    }
+    if (id !== rawId && window.history.replaceState) {
+      try {
+        window.history.replaceState(null, "", "#" + id);
+      } catch (error) {
+        /* Some browsers restrict history changes on file:// previews. */
+      }
     }
     if (panelIds.indexOf(id) === -1) {
       id = "home";
