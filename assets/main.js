@@ -16,8 +16,8 @@
   var titles = {
     home: "Home",
     publications: "Publications",
-    about: "About me",
-    design: "My works",
+    aboutme: "About me",
+    myworks: "My works",
     moments: "Moments"
   };
   var desktopQuery = window.matchMedia("(min-width: 1081px)");
@@ -101,7 +101,7 @@
       }
     });
 
-    document.title = titles[id] + " — Haoran Ma";
+    document.title = (titles[id] || "Haoran Ma") + " — Haoran Ma";
 
     if (!options.initial) {
       scrollActivePanelToTop(options.smooth);
@@ -110,8 +110,11 @@
 
   var initialId = window.location.hash.replace("#", "");
   var rawInitialId = initialId;
-  if (initialId === "cv") {
-    initialId = "about";
+  if (initialId === "cv" || initialId === "about") {
+    initialId = "aboutme";
+  }
+  if (initialId === "design") {
+    initialId = "myworks";
   }
   if (initialId === "contact") {
     initialId = "moments";
@@ -191,8 +194,11 @@
   var syncFromHash = function () {
     var id = window.location.hash.replace("#", "");
     var rawId = id;
-    if (id === "cv") {
-      id = "about";
+    if (id === "cv" || id === "about") {
+      id = "aboutme";
+    }
+    if (id === "design") {
+      id = "myworks";
     }
     if (id === "contact") {
       id = "moments";
